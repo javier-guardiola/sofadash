@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SofaDash" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="256x256" href="/apple-touch-icon.png" />
+  <title>SofaDash Remote</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden; user-select: none; -webkit-user-select: none;
+    }
+    .app {
+      display: flex; flex-direction: column; height: 100dvh;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 15, 28, 0.96);
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--warn); flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.65); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 8px rgba(248, 113, 113, 0.65); }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    button {
+      font: inherit; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+    button:active { transform: scale(0.95); background: var(--surface-2); }
+    button.icon-btn { width: 38px; height: 38px; padding: 0; font-size: 15px; border-radius: 10px; }
+    button.accent { background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe; }
+    button.primary { background: #ffffff; color: #070b14; border-color: #ffffff; }
+    button.primary:active { background: #d1d5db; }
+    button.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
+    .vol-strip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-bottom: 1px solid var(--border);
+      background: rgba(14, 20, 34, 0.9); flex-shrink: 0;
+    }
+    .vol-pct { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+    .vol-strip .spacer { flex: 1; }
+    .content { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .pane { display: none; height: 100%; width: 100%; overflow-y: auto; padding: 14px; }
+    .pane.active { display: flex; flex-direction: column; }
+
+    /* TAB 1: MANDO */
+    .pad-layout { gap: 14px; justify-content: space-between; }
+    .shoulder-row { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 10px; }
+    .shoulder-row button { height: 44px; font-size: 13px; border-radius: 14px; }
+    .dpad-wrap { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 220px; }
+    .dpad {
+      display: grid;
+      grid-template-columns: 78px 78px 78px;
+      grid-template-rows: 78px 78px 78px;
+      gap: 10px;
+    }
+    .dpad button {
+      border-radius: 20px; font-size: 26px; background: var(--surface);
+      border-color: rgba(255,255,255,0.12);
+    }
+    .dpad .ok-btn {
+      background: #ffffff; color: #070b14; font-size: 15px; font-weight: 800;
+      border-radius: 50%; border-color: #ffffff;
+    }
+    .dpad .empty { visibility: hidden; }
+    .face-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .face-row button { height: 54px; flex-direction: column; gap: 2px; font-size: 17px; border-radius: 16px; }
+    .face-row button span { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .media-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .media-row button { height: 44px; font-size: 15px; border-radius: 12px; }
+
+    /* TAB 2: RATON */
+    .mouse-layout { padding: 10px; gap: 10px; }
+    .sens-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sens-bar .hint { font-size: 11px; color: var(--muted); }
+    .seg { display: flex; gap: 4px; background: var(--surface); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
+    .seg button { padding: 4px 10px; font-size: 11px; border: 0; background: transparent; border-radius: 7px; color: var(--muted); }
+    .seg button.active { background: #fff; color: #070b14; }
+    .trackpad {
+      flex: 1; min-height: 220px; border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, #162033 0%, #0d1322 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      touch-action: none; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.22); font-size: 13px; text-align: center; padding: 20px;
+    }
+    .trackpad:active { border-color: rgba(56, 189, 248, 0.55); }
+    .mouse-btns { display: grid; grid-template-columns: 1.2fr 0.9fr 1.2fr; gap: 10px; flex-shrink: 0; }
+    .mouse-btns button { height: 56px; border-radius: 16px; font-size: 14px; }
+
+    /* TAB 3: TECLADO */
+    .kb-layout { gap: 12px; }
+    .kb-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .kb-toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+    textarea.kb-input {
+      width: 100%; min-height: 110px; resize: none;
+      background: #0d1322; color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px;
+      padding: 14px; font: inherit; font-size: 17px; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .kb-send-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kb-send-row button { height: 50px; border-radius: 14px; font-size: 14px; }
+    .kb-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kb-keys button { height: 48px; border-radius: 12px; font-size: 13px; }
+    .kb-tip { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* TAB 4: APPS Y PC */
+    .apps-layout { gap: 16px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
+    }
+    .running-list { display: flex; flex-direction: column; gap: 8px; }
+    .running-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .running-info { min-width: 0; flex: 1; }
+    .running-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .running-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shortcuts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .sc-btn {
+      flex-direction: column; align-items: flex-start; text-align: left;
+      padding: 12px; border-radius: 14px; background: var(--surface);
+      border-left: 4px solid var(--accent); min-height: 62px;
+    }
+    .sc-name { font-size: 13px; font-weight: 700; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-sub { font-size: 11px; color: var(--muted); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button { flex: 1; min-width: 52px; padding: 8px 6px; font-size: 12px; border-radius: 10px; }
+    .chips button.active { background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe; }
+    .audio-list { display: flex; flex-direction: column; gap: 6px; }
+    .audio-btn {
+      width: 100%; justify-content: space-between; text-align: left;
+      padding: 10px 12px; font-size: 12px; border-radius: 12px; background: var(--surface);
+    }
+    .audio-btn span.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .audio-btn.active { background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe; }
+    .power-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .power-row button { height: 48px; font-size: 12px; border-radius: 12px; }
+    .empty-msg { font-size: 12px; color: var(--muted); padding: 10px; text-align: center; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
+
+    /* NAV */
+    .navbar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding: 8px 8px 10px; border-top: 1px solid var(--border);
+      background: rgba(10, 15, 28, 0.98); flex-shrink: 0;
+    }
+    .navbar button {
+      flex-direction: column; gap: 3px; padding: 7px 4px;
+      background: transparent; border: 0; color: var(--muted);
+      font-size: 11px; font-weight: 600; border-radius: 12px;
+    }
+    .navbar button.active { background: var(--accent-bg); color: #7dd3fc; }
+    .navbar button .ic { font-size: 18px; line-height: 1; }
+
+    /* MODALS / LOCK */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(4, 7, 14, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .overlay.show { display: flex; }
+    .card {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px; text-align: center;
+    }
+    .card h2 { margin: 0; font-size: 18px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .card input {
+      width: 100%; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0b1120; color: var(--text);
+      font: inherit; font-size: 13px; user-select: text; -webkit-user-select: text;
+    }
+    .card .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .badge-uac { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: rgba(52,211,153,0.16); color: var(--ok); }
+    .badge-uac.off { background: rgba(255,255,255,0.08); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span id="connDot" class="dot"></span>
+        <img src="/icon.svg" alt="" style="width:22px;height:22px;border-radius:6px;flex-shrink:0;" />
+        <span class="brand-title">SofaDash</span>
+        <span id="uacBadge" class="badge-uac off">UAC</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnHome" title="Home">⌂</button>
+        <button class="accent" id="btnGuide" data-i18n="psMenu" style="height:38px;padding:0 12px;font-size:12px;">PS / Menú</button>
+      </div>
+    </div>
+
+    <div class="vol-strip">
+      <button class="icon-btn" id="btnVolDown">−</button>
+      <button class="icon-btn" id="btnMute">🔊</button>
+      <span class="vol-pct" id="volPct">--%</span>
+      <button class="icon-btn" id="btnVolUp">+</button>
+      <span class="spacer"></span>
+      <span id="connLabel" style="font-size:11px;color:var(--muted);">...</span>
+    </div>
+
+    <div class="content">
+      <!-- TAB 1: MANDO -->
+      <div class="pane pad-layout active" id="pane-pad">
+        <div class="shoulder-row">
+          <button data-nav="lb">L1 / Shift+Tab</button>
+          <button class="accent" id="btnGuideBig" data-i18n="quickMenu">Menú rápido</button>
+          <button data-nav="rb">R1 / Tab</button>
+        </div>
+
+        <div class="dpad-wrap">
+          <div class="dpad">
+            <div class="empty"></div>
+            <button data-hold="up">▲</button>
+            <div class="empty"></div>
+            <button data-hold="left">◀</button>
+            <button class="ok-btn" data-nav="confirm">OK</button>
+            <button data-hold="right">▶</button>
+            <div class="empty"></div>
+            <button data-hold="down">▼</button>
+            <div class="empty"></div>
+          </div>
+        </div>
+
+        <div class="face-row">
+          <button data-nav="confirm">✕<span data-i18n="confirm">Confirmar</span></button>
+          <button data-nav="back">○<span data-i18n="back">Atrás</span></button>
+          <button data-nav="action_x">□<span data-i18n="space">Espacio</span></button>
+          <button data-nav="action_y">△<span data-i18n="fs">Pant.</span></button>
+        </div>
+
+        <div class="media-row">
+          <button data-media="prev">⏮</button>
+          <button data-media="play_pause">⏯</button>
+          <button data-media="next">⏭</button>
+          <button data-nav="start">F11</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: RATON -->
+      <div class="pane mouse-layout" id="pane-mouse">
+        <div class="sens-bar">
+          <span class="hint" data-i18n="trackHint">1 dedo: mover/tap · 2 dedos: scroll/clic der.</span>
+          <div class="seg" id="sensSeg">
+            <button data-sens="1.1" data-i18n="soft">Suave</button>
+            <button data-sens="1.8" class="active" data-i18n="med">Media</button>
+            <button data-sens="2.8" data-i18n="fast">Rápida</button>
+          </div>
+        </div>
+        <div class="trackpad" id="trackpad">
+          <span data-i18n="padLabel">Desliza para mover el ratón</span>
+        </div>
+        <div class="mouse-btns">
+          <button class="primary" id="btnLeftClick" data-i18n="leftClick">Clic izq.</button>
+          <button id="btnGoKb">⌨</button>
+          <button id="btnRightClick" data-i18n="rightClick">Clic der.</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: TECLADO -->
+      <div class="pane kb-layout" id="pane-kb">
+        <label class="kb-toggle">
+          <span data-i18n="liveMode">Modo directo (escribe al pulsar)</span>
+          <input type="checkbox" id="liveToggle" />
+        </label>
+        <textarea id="kbInput" class="kb-input" autocapitalize="sentences" autocomplete="off" autocorrect="on" spellcheck="true" placeholder="Escribe o usa el dictado por voz…"></textarea>
+        <div class="kb-send-row">
+          <button class="primary" id="btnSendText" data-i18n="send">Enviar texto</button>
+          <button class="accent" id="btnSendEnter" data-i18n="sendEnter">Enviar + Enter</button>
+        </div>
+        <div class="kb-keys">
+          <button data-key="backspace">⌫ <span data-i18n="del">Borrar</span></button>
+          <button data-key="enter">↵ Enter</button>
+          <button data-key="escape">Esc</button>
+          <button data-key="tab">⇥ Tab</button>
+          <button data-key="space" data-i18n="space">Espacio</button>
+          <button class="danger" data-key="clear" data-i18n="clearAll">Vaciar campo</button>
+        </div>
+        <p class="kb-tip" data-i18n="kbTip">Puedes usar el autocorrector, pegar contraseñas o el micrófono del teclado de tu móvil para escribir en la TV.</p>
+      </div>
+
+      <!-- TAB 4: APPS Y PC -->
+      <div class="pane apps-layout" id="pane-apps">
+        <div>
+          <div class="section-head">
+            <span data-i18n="openApps">Apps abiertas</span>
+            <button id="btnRefreshApps" style="padding:4px 10px;font-size:11px;border-radius:8px;">↻</button>
+          </div>
+          <div class="running-list" id="runningList"></div>
+        </div>
+
+        <div>
+          <div class="section-head"><span data-i18n="shortcuts">Atajos SofaDash</span></div>
+          <div class="shortcuts-grid" id="shortcutsGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-head"><span data-i18n="audioOutput">Salida de audio</span></div>
+          <div class="audio-list" id="audioList"></div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span data-i18n="resolution">Resolución</span>
+            <span id="resLabel" style="color:var(--accent);font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <div class="chips" id="resChips"></div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span data-i18n="displayScale">Escalado de pantalla</span>
+            <span id="scaleLabel" style="color:var(--accent);font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <div class="chips" id="scaleChips"></div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span data-i18n="refreshRate">Tasa de refresco</span>
+            <span id="hzLabel" style="color:var(--accent);font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <div class="chips" id="hzChips"></div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span data-i18n="sleepTimer">Temporizador de suspensión</span>
+            <span id="timerLabel" style="color:var(--accent);font-variant-numeric:tabular-nums;"></span>
+          </div>
+          <div class="chips" id="timerChips">
+            <button data-min="0">Off</button>
+            <button data-min="15">15m</button>
+            <button data-min="30">30m</button>
+            <button data-min="60">60m</button>
+            <button data-min="90">90m</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><span data-i18n="power">Energía del PC</span></div>
+          <div class="power-row">
+            <button data-power="sleep" data-i18n="sleep">Suspender</button>
+            <button data-power="restart" data-i18n="restart">Reiniciar</button>
+            <button class="danger" data-power="shutdown" data-i18n="shutdown">Apagar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="navbar">
+      <button class="active" data-tab="pad"><span class="ic">🎮</span><span data-i18n="tabPad">Mando</span></button>
+      <button data-tab="mouse"><span class="ic">🖱</span><span data-i18n="tabMouse">Ratón</span></button>
+      <button data-tab="kb"><span class="ic">⌨</span><span data-i18n="tabKb">Teclado</span></button>
+      <button data-tab="apps"><span class="ic">🖥</span><span data-i18n="tabApps">PC</span></button>
+    </div>
+  </div>
+
+  <!-- AUTH / PAIR OVERLAY -->
+  <div class="overlay" id="authOverlay">
+    <div class="card">
+      <h2 data-i18n="pairTitle">Escanea el QR o introduce el PIN</h2>
+      <p data-i18n="pairDesc">Este dispositivo no está autorizado o ha sido desconectado. Escanea el código QR o introduce el PIN de 6 dígitos que aparece en SofaDash (Ajustes → Mando o Menú rápido → Mando y ratón).</p>
+      <input id="manualToken" type="text" inputmode="numeric" placeholder="PIN (6 dígitos)" autocomplete="one-time-code" style="text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:3px;" />
+      <div id="pairError" style="display:none;font-size:12px;color:var(--danger);font-weight:600;"></div>
+      <button class="primary" id="btnSaveToken" data-i18n="connect">Conectar</button>
+    </div>
+  </div>
+
+  <!-- POWER CONFIRM -->
+  <div class="overlay" id="powerOverlay">
+    <div class="card">
+      <h2 id="powerTitle" data-i18n="confirmTitle">Confirmar</h2>
+      <p id="powerDesc"></p>
+      <div class="row">
+        <button id="btnPowerCancel" data-i18n="cancel">Cancelar</button>
+        <button class="danger" id="btnPowerConfirm" data-i18n="yes">Sí</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      es: {
+        connected: "Conectado", connecting: "Conectando…", offline: "Reconectando…",
+        psMenu: "PS / Menú", quickMenu: "Menú rápido",
+        confirm: "OK", back: "Atrás", space: "Espacio", fs: "Pant.",
+        trackHint: "1 dedo: mover/tap · 2 dedos: scroll/clic der.",
+        soft: "Suave", med: "Media", fast: "Rápida",
+        padLabel: "Desliza para mover el ratón",
+        leftClick: "Clic izq.", rightClick: "Clic der.",
+        liveMode: "Modo directo (escribe al pulsar)",
+        placeholder: "Escribe o usa el dictado por voz…",
+        tokenPlaceholder: "PIN (6 dígitos)",
+        pinInvalid: "PIN incorrecto. Comprueba el código en SofaDash.",
+        pinRateLimited: "Demasiados intentos. Espera 1 minuto.",
+        send: "Enviar texto", sendEnter: "Enviar + Enter",
+        del: "Borrar", clearAll: "Vaciar campo",
+        kbTip: "Puedes usar el autocorrector, pegar contraseñas o el micrófono del teclado de tu móvil para escribir en la TV.",
+        openApps: "Apps abiertas", shortcuts: "Atajos SofaDash",
+        audioOutput: "Salida de audio", resolution: "Resolución", displayScale: "Escalado", refreshRate: "Tasa de refresco",
+        noApps: "No hay otras ventanas abiertas.",
+        noShortcuts: "Aún no tienes atajos configurados.",
+        focus: "Abrir", close: "Cerrar",
+        sleepTimer: "Temporizador de suspensión", power: "Energía del PC",
+        sleep: "Suspender", restart: "Reiniciar", shutdown: "Apagar",
+        tabPad: "Mando", tabMouse: "Ratón", tabKb: "Teclado", tabApps: "PC",
+        pairTitle: "Escanea el QR o introduce el PIN",
+        pairDesc: "Escanea el código QR o introduce el PIN de 6 dígitos que aparece en SofaDash (Ajustes → Mando o Menú rápido → Mando y ratón).",
+        connect: "Conectar", cancel: "Cancelar", yes: "Sí", confirmTitle: "Confirmar",
+        confirmSleep: "¿Suspender el PC ahora?",
+        confirmRestart: "¿Reiniciar el PC ahora?",
+        confirmShutdown: "¿Apagar el PC ahora?",
+      },
+      en: {
+        connected: "Connected", connecting: "Connecting…", offline: "Reconnecting…",
+        psMenu: "PS / Menu", quickMenu: "Quick menu",
+        confirm: "OK", back: "Back", space: "Space", fs: "Fullscr.",
+        trackHint: "1 finger: move/tap · 2 fingers: scroll/right-click",
+        soft: "Soft", med: "Med", fast: "Fast",
+        padLabel: "Slide to move the cursor",
+        leftClick: "Left click", rightClick: "Right click",
+        liveMode: "Live mode (type immediately)",
+        placeholder: "Type or use voice dictation…",
+        tokenPlaceholder: "6-digit PIN",
+        pinInvalid: "Invalid PIN. Check the code shown in SofaDash.",
+        pinRateLimited: "Too many attempts. Wait 1 minute.",
+        send: "Send text", sendEnter: "Send + Enter",
+        del: "Delete", clearAll: "Clear field",
+        kbTip: "Use autocorrect, paste passwords, or your phone's voice dictation to type directly on the TV.",
+        openApps: "Open apps", shortcuts: "SofaDash shortcuts",
+        audioOutput: "Audio output", resolution: "Resolution", displayScale: "Display scale", refreshRate: "Refresh rate",
+        noApps: "No other open windows.",
+        noShortcuts: "No shortcuts configured yet.",
+        focus: "Focus", close: "Close",
+        sleepTimer: "Sleep timer", power: "PC Power",
+        sleep: "Sleep", restart: "Restart", shutdown: "Shut down",
+        tabPad: "Remote", tabMouse: "Mouse", tabKb: "Keyboard", tabApps: "PC",
+        pairTitle: "Scan QR or enter PIN",
+        pairDesc: "Scan the QR code or enter the 6-digit PIN shown in SofaDash (Settings → Controller or Quick Menu → Controller & Mouse).",
+        connect: "Connect", cancel: "Cancel", yes: "Yes", confirmTitle: "Confirm",
+        confirmSleep: "Put the PC to sleep now?",
+        confirmRestart: "Restart the PC now?",
+        confirmShutdown: "Shut down the PC now?",
+      },
+      fr: {
+        connected: "Connecté", connecting: "Connexion…", offline: "Reconnexion…",
+        psMenu: "PS / Menu", quickMenu: "Menu rapide",
+        confirm: "OK", back: "Retour", space: "Espace", fs: "Pl. écran",
+        trackHint: "1 doigt : déplacer/clic · 2 doigts : défiler/clic droit",
+        soft: "Douce", med: "Moy.", fast: "Rapide",
+        padLabel: "Glissez pour déplacer le curseur",
+        leftClick: "Clic g.", rightClick: "Clic d.",
+        liveMode: "Mode direct (frappe immédiate)",
+        placeholder: "Écrivez ou utilisez la dictée vocale…",
+        tokenPlaceholder: "Code PIN (6 chiffres)",
+        pinInvalid: "PIN incorrect. Vérifiez le code dans SofaDash.",
+        pinRateLimited: "Trop de tentatives. Patientez 1 minute.",
+        send: "Envoyer", sendEnter: "Envoyer + Entrée",
+        del: "Effacer", clearAll: "Vider",
+        kbTip: "Utilisez la correction automatique, collez des mots de passe ou utilisez la dictée vocale pour écrire sur la TV.",
+        openApps: "Apps ouvertes", shortcuts: "Raccourcis SofaDash",
+        audioOutput: "Sortie audio", resolution: "Résolution", displayScale: "Mise à l'échelle", refreshRate: "Taux (Hz)",
+        noApps: "Aucune autre fenêtre ouverte.",
+        noShortcuts: "Aucun raccourci configuré.",
+        focus: "Ouvrir", close: "Fermer",
+        sleepTimer: "Minuterie de veille", power: "Énergie du PC",
+        sleep: "Veille", restart: "Redémarrer", shutdown: "Éteindre",
+        tabPad: "Manette", tabMouse: "Souris", tabKb: "Clavier", tabApps: "PC",
+        pairTitle: "Scannez le QR ou saisissez le PIN",
+        pairDesc: "Scannez le code QR ou saisissez le PIN à 6 chiffres affiché dans SofaDash (Réglages → Manette ou Menu rapide → Manette et souris).",
+        connect: "Connecter", cancel: "Annuler", yes: "Oui", confirmTitle: "Confirmer",
+        confirmSleep: "Mettre le PC en veille maintenant ?",
+        confirmRestart: "Redémarrer le PC maintenant ?",
+        confirmShutdown: "Éteindre le PC maintenant ?",
+      },
+      de: {
+        connected: "Verbunden", connecting: "Verbinden…", offline: "Neu verbinden…",
+        psMenu: "PS / Menü", quickMenu: "Schnellmenü",
+        confirm: "OK", back: "Zurück", space: "Leertaste", fs: "Vollbild",
+        trackHint: "1 Finger: bewegen/klick · 2 Finger: scrollen/rechtsklick",
+        soft: "Sanft", med: "Mittel", fast: "Schnell",
+        padLabel: "Wischen, um den Mauszeiger zu bewegen",
+        leftClick: "Linksklick", rightClick: "Rechtsklick",
+        liveMode: "Direktmodus (sofort tippen)",
+        placeholder: "Tippen oder Spracheingabe nutzen…",
+        tokenPlaceholder: "6-stellige PIN",
+        pinInvalid: "Ungültige PIN. Prüfe den Code in SofaDash.",
+        pinRateLimited: "Zu viele Versuche. Bitte 1 Minute warten.",
+        send: "Senden", sendEnter: "Senden + Enter",
+        del: "Löschen", clearAll: "Feld leeren",
+        kbTip: "Nutze Autokorrektur, füge Passwörter ein oder verwende die Spracheingabe deines Smartphones für den TV.",
+        openApps: "Offene Apps", shortcuts: "SofaDash-Verknüpfungen",
+        audioOutput: "Audioausgabe", resolution: "Auflösung", displayScale: "Skalierung", refreshRate: "Bildrate (Hz)",
+        noApps: "Keine weiteren Fenster offen.",
+        noShortcuts: "Noch keine Verknüpfungen eingerichtet.",
+        focus: "Öffnen", close: "Schließen",
+        sleepTimer: "Sleep-Timer", power: "PC-Energie",
+        sleep: "Ruhezustand", restart: "Neustart", shutdown: "Ausschalten",
+        tabPad: "Remote", tabMouse: "Maus", tabKb: "Tastatur", tabApps: "PC",
+        pairTitle: "QR scannen oder PIN eingeben",
+        pairDesc: "Scanne den QR-Code oder gib die 6-stellige PIN aus SofaDash ein (Einstellungen → Controller oder Schnellmenü → Controller & Maus).",
+        connect: "Verbinden", cancel: "Abbrechen", yes: "Ja", confirmTitle: "Bestätigen",
+        confirmSleep: "PC jetzt in den Ruhezustand versetzen?",
+        confirmRestart: "PC jetzt neu starten?",
+        confirmShutdown: "PC jetzt herunterfahren?",
+      },
+      pt: {
+        connected: "Conectado", connecting: "Conectando…", offline: "Reconectando…",
+        psMenu: "PS / Menu", quickMenu: "Menu rápido",
+        confirm: "OK", back: "Voltar", space: "Espaço", fs: "Tela cheia",
+        trackHint: "1 dedo: mover/toque · 2 dedos: rolar/clique dir.",
+        soft: "Suave", med: "Média", fast: "Rápida",
+        padLabel: "Deslize para mover o cursor",
+        leftClick: "Clique esq.", rightClick: "Clique dir.",
+        liveMode: "Modo direto (digita na hora)",
+        placeholder: "Digite ou use ditado por voz…",
+        tokenPlaceholder: "PIN (6 dígitos)",
+        pinInvalid: "PIN incorreto. Confira o código no SofaDash.",
+        pinRateLimited: "Muitas tentativas. Aguarde 1 minuto.",
+        send: "Enviar texto", sendEnter: "Enviar + Enter",
+        del: "Apagar", clearAll: "Limpar campo",
+        kbTip: "Use o corretor automático, cole senhas ou use o ditado por voz do celular para digitar na TV.",
+        openApps: "Apps abertos", shortcuts: "Atalhos SofaDash",
+        audioOutput: "Saída de áudio", resolution: "Resolução", displayScale: "Escala", refreshRate: "Taxa (Hz)",
+        noApps: "Nenhuma outra janela aberta.",
+        noShortcuts: "Nenhum atalho configurado ainda.",
+        focus: "Abrir", close: "Fechar",
+        sleepTimer: "Temporizador de suspensão", power: "Energia do PC",
+        sleep: "Suspender", restart: "Reiniciar", shutdown: "Desligar",
+        tabPad: "Controle", tabMouse: "Mouse", tabKb: "Teclado", tabApps: "PC",
+        pairTitle: "Escaneie o QR ou digite o PIN",
+        pairDesc: "Escaneie o QR ou digite o PIN de 6 dígitos exibido no SofaDash (Ajustes → Controle ou Menu rápido → Controle e mouse).",
+        connect: "Conectar", cancel: "Cancelar", yes: "Sim", confirmTitle: "Confirmar",
+        confirmSleep: "Suspender o PC agora?",
+        confirmRestart: "Reiniciar o PC agora?",
+        confirmShutdown: "Desligar o PC agora?",
+      },
+      it: {
+        connected: "Connesso", connecting: "Connessione…", offline: "Riconnessione…",
+        psMenu: "PS / Menu", quickMenu: "Menu rapido",
+        confirm: "OK", back: "Indietro", space: "Spazio", fs: "Schermo",
+        trackHint: "1 dito: muovi/tap · 2 dita: scorri/tasto dx",
+        soft: "Morbida", med: "Media", fast: "Rapida",
+        padLabel: "Scorri per muovere il cursore",
+        leftClick: "Clic sx", rightClick: "Clic dx",
+        liveMode: "Modalità diretta (scrivi subito)",
+        placeholder: "Scrivi o usa la dettatura vocale…",
+        tokenPlaceholder: "PIN (6 cifre)",
+        pinInvalid: "PIN non valido. Controlla il codice su SofaDash.",
+        pinRateLimited: "Troppi tentativi. Attendi 1 minuto.",
+        send: "Invia testo", sendEnter: "Invia + Invio",
+        del: "Cancella", clearAll: "Svuota campo",
+        kbTip: "Usa la correzione automatica, incolla password o la dettatura vocale del telefono per scrivere sulla TV.",
+        openApps: "App aperte", shortcuts: "Scorciatoie SofaDash",
+        audioOutput: "Uscita audio", resolution: "Risoluzione", displayScale: "Scala", refreshRate: "Frequenza (Hz)",
+        noApps: "Nessun'altra finestra aperta.",
+        noShortcuts: "Nessuna scorciatoia configurata.",
+        focus: "Apri", close: "Chiudi",
+        sleepTimer: "Timer spegnimento", power: "Energia PC",
+        sleep: "Sospendi", restart: "Riavvia", shutdown: "Spegni",
+        tabPad: "Pad", tabMouse: "Mouse", tabKb: "Tastiera", tabApps: "PC",
+        pairTitle: "Scansiona il QR o inserisci il PIN",
+        pairDesc: "Scansiona il QR o inserisci il PIN a 6 cifre mostrato in SofaDash (Impostazioni → Controller o Menu rapido → Controller e mouse).",
+        connect: "Connetti", cancel: "Annulla", yes: "Sì", confirmTitle: "Conferma",
+        confirmSleep: "Sospendere il PC ora?",
+        confirmRestart: "Riavviare il PC ora?",
+        confirmShutdown: "Spegnere il PC ora?",
+      }
+    };
+
+    const navCode = (navigator.language || "en").slice(0, 2).toLowerCase();
+    let lang = I18N[navCode] ? navCode : "en";
+    let connState = "connecting";
+    function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+    function applyI18n() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.getAttribute("data-i18n"));
+      });
+      document.getElementById("kbInput").placeholder = t("placeholder");
+      const tokenEl = document.getElementById("manualToken");
+      if (tokenEl) tokenEl.placeholder = t("tokenPlaceholder");
+      const lbl = document.getElementById("connLabel");
+      if (lbl) lbl.textContent = connState === "ok" ? t("connected") : connState === "err" ? t("offline") : t("connecting");
+    }
+    applyI18n();
+
+    const TOKEN_KEY = "sofadash_remote_token";
+    function isStandalonePwa() {
+      return (
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true
+      );
+    }
+    function readCookieToken() {
+      const m = document.cookie.match(/(?:^|;\s*)sofadash_token=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+    function persistSession(tok) {
+      if (!tok) return;
+      try { localStorage.setItem(TOKEN_KEY, tok); } catch {}
+      try {
+        document.cookie = `sofadash_token=${encodeURIComponent(tok)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      } catch {}
+      const manifestEl = document.querySelector('link[rel="manifest"]');
+      if (manifestEl) {
+        manifestEl.setAttribute("href", `/manifest.webmanifest?token=${encodeURIComponent(tok)}`);
+      }
+      // Keep ?token= in browser URL so iOS/Android "Add to Home Screen" & bookmarks save the session
+      if (!isStandalonePwa()) {
+        try { window.history.replaceState({}, "", `/?token=${encodeURIComponent(tok)}`); } catch {}
+      }
+    }
+    function clearSession() {
+      try { localStorage.removeItem(TOKEN_KEY); } catch {}
+      try { document.cookie = "sofadash_token=; Path=/; Max-Age=0; SameSite=Lax"; } catch {}
+      const manifestEl = document.querySelector('link[rel="manifest"]');
+      if (manifestEl) manifestEl.setAttribute("href", "/manifest.webmanifest");
+      try { window.history.replaceState({}, "", "/"); } catch {}
+      token = "";
+    }
+
+    const qs = new URLSearchParams(window.location.search);
+    const urlToken = qs.get("token");
+    let token = urlToken || "";
+    if (!token) {
+      try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch {}
+    }
+    if (!token) {
+      token = readCookieToken();
+    }
+    if (token) {
+      persistSession(token);
+    }
+
+    let ws = null;
+    let reconnectTimer = null;
+    let reconnectDelay = 1200;
+    let pendingPower = null;
+    let sens = 1.8;
+
+    const connDot = document.getElementById("connDot");
+    const connLabel = document.getElementById("connLabel");
+    const authOverlay = document.getElementById("authOverlay");
+    const volPct = document.getElementById("volPct");
+    const btnMute = document.getElementById("btnMute");
+    const uacBadge = document.getElementById("uacBadge");
+
+    function buzz(ms = 12) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch {}
+    }
+
+    function send(msg) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(msg));
+        return true;
+      }
+      return false;
+    }
+
+    function setConn(state) {
+      connState = state;
+      connDot.className = "dot " + (state === "ok" ? "ok" : state === "err" ? "err" : "");
+      connLabel.textContent = state === "ok" ? t("connected") : state === "err" ? t("offline") : t("connecting");
+    }
+
+    async function connect() {
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      if (!token) {
+        setConn("err");
+        authOverlay.classList.add("show");
+        return;
+      }
+      setConn("connecting");
+      try {
+        const res = await fetch(`/api/auth?token=${encodeURIComponent(token)}`, { cache: "no-store" });
+        if (res.status === 401) {
+          clearSession();
+          setConn("err");
+          authOverlay.classList.add("show");
+          return;
+        }
+      } catch {
+        scheduleReconnect();
+        return;
+      }
+
+      authOverlay.classList.remove("show");
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      if (ws) { try { ws.close(); } catch {} }
+      ws = new WebSocket(`${proto}//${location.host}/ws?token=${encodeURIComponent(token)}`);
+      ws.onopen = () => {
+        reconnectDelay = 1200;
+        setConn("ok");
+        send({ type: "sync" });
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.type === "state") renderState(data);
+          else if (data.type === "volume") {
+            volPct.textContent = data.isMuted ? "MUTE" : `${data.volumePercent}%`;
+            btnMute.textContent = data.isMuted ? "🔇" : "🔊";
+          }
+        } catch {}
+      };
+      ws.onclose = (ev) => {
+        if (ev.code === 4001) {
+          clearSession();
+          setConn("err");
+          authOverlay.classList.add("show");
+          return;
+        }
+        setConn("err");
+        scheduleReconnect();
+      };
+      ws.onerror = () => {
+        try { ws.close(); } catch {}
+      };
+    }
+
+    function scheduleReconnect() {
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 1.4, 4000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && token && (!ws || ws.readyState !== WebSocket.OPEN)) {
+        reconnectDelay = 800;
+        connect();
+      }
+    });
+
+    async function submitPair() {
+      const inputEl = document.getElementById("manualToken");
+      const errEl = document.getElementById("pairError");
+      const cleaned = inputEl.value.replace(/[\s-]+/g, "");
+      if (!cleaned) return;
+      errEl.style.display = "none";
+
+      if (/^[0-9a-fA-F]{64}$/.test(cleaned)) {
+        token = cleaned;
+        persistSession(token);
+        connect();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/pair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin: cleaned }),
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.token) {
+            token = data.token;
+            inputEl.value = "";
+            persistSession(token);
+            connect();
+            return;
+          }
+        }
+        errEl.textContent = res.status === 429 ? t("pinRateLimited") : t("pinInvalid");
+        errEl.style.display = "block";
+      } catch {
+        errEl.textContent = t("offline");
+        errEl.style.display = "block";
+      }
+    }
+    document.getElementById("btnSaveToken").addEventListener("click", submitPair);
+    document.getElementById("manualToken").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        submitPair();
+      }
+    });
+
+    function renderState(st) {
+      const stCode = (st.language || "").slice(0, 2).toLowerCase();
+      if (I18N[stCode]) lang = stCode;
+      applyI18n();
+
+      volPct.textContent = st.isMuted ? "MUTE" : `${st.volumePercent}%`;
+      btnMute.textContent = st.isMuted ? "🔇" : "🔊";
+
+      uacBadge.textContent = st.fakerInputActive ? "UAC OK" : "UAC —";
+      uacBadge.className = "badge-uac" + (st.fakerInputActive ? "" : " off");
+
+      const timerLabel = document.getElementById("timerLabel");
+      if (st.sleepTimer && st.sleepTimer.active) {
+        const m = Math.ceil(st.sleepTimer.remainingSeconds / 60);
+        timerLabel.textContent = `${m} min`;
+      } else {
+        timerLabel.textContent = "";
+      }
+
+      const rList = document.getElementById("runningList");
+      rList.innerHTML = "";
+      const wins = st.runningWindows || [];
+      if (!wins.length) {
+        const e = document.createElement("div");
+        e.className = "empty-msg";
+        e.textContent = t("noApps");
+        rList.appendChild(e);
+      } else {
+        wins.forEach((w) => {
+          const row = document.createElement("div");
+          row.className = "running-item";
+          const info = document.createElement("div");
+          info.className = "running-info";
+          const ti = document.createElement("div");
+          ti.className = "running-title";
+          ti.textContent = w.title;
+          const su = document.createElement("div");
+          su.className = "running-sub";
+          su.textContent = w.processName;
+          info.append(ti, su);
+          const bf = document.createElement("button");
+          bf.textContent = t("focus");
+          bf.style.cssText = "padding:6px 10px;font-size:11px;border-radius:9px;";
+          bf.onclick = () => { buzz(); send({ type: "focus_window", hwnd: w.hwnd, is_streaming: w.isStreaming }); };
+          const bc = document.createElement("button");
+          bc.className = "danger";
+          bc.textContent = "✕";
+          bc.style.cssText = "padding:6px 10px;font-size:12px;border-radius:9px;";
+          bc.onclick = () => { buzz(18); send({ type: "close_window", hwnd: w.hwnd, pid: w.pid, force: false }); };
+          row.append(info, bf, bc);
+          rList.appendChild(row);
+        });
+      }
+
+      const sGrid = document.getElementById("shortcutsGrid");
+      sGrid.innerHTML = "";
+      const scs = st.shortcuts || [];
+      if (!scs.length) {
+        const e = document.createElement("div");
+        e.className = "empty-msg";
+        e.style.gridColumn = "1 / -1";
+        e.textContent = t("noShortcuts");
+        sGrid.appendChild(e);
+      } else {
+        scs.forEach((s) => {
+          const b = document.createElement("button");
+          b.className = "sc-btn";
+          b.style.borderLeftColor = s.accentColor || "#38bdf8";
+          const n = document.createElement("div");
+          n.className = "sc-name";
+          n.textContent = s.name;
+          const su = document.createElement("div");
+          su.className = "sc-sub";
+          su.textContent = s.subtitle || (s.kind === "streaming" ? "Streaming" : "App");
+          b.append(n, su);
+          b.onclick = () => { buzz(16); send({ type: "launch_shortcut", id: s.id }); };
+          sGrid.appendChild(b);
+        });
+      }
+
+      // Quick Audio Output switcher
+      const aList = document.getElementById("audioList");
+      aList.innerHTML = "";
+      (st.audioOutputs || []).forEach((dev) => {
+        const b = document.createElement("button");
+        b.className = "audio-btn" + (dev.isDefault ? " active" : "");
+        const n = document.createElement("span");
+        n.className = "name";
+        n.textContent = dev.name;
+        const ok = document.createElement("span");
+        ok.textContent = dev.isDefault ? "●" : "";
+        ok.style.color = "var(--accent)";
+        b.append(n, ok);
+        b.onclick = () => { buzz(12); send({ type: "set_audio_output", id: dev.id }); };
+        aList.appendChild(b);
+      });
+
+      // Quick Resolution switcher
+      const resLabel = document.getElementById("resLabel");
+      const curRes = st.displayResolution || "";
+      resLabel.textContent = curRes;
+      const rChips = document.getElementById("resChips");
+      rChips.innerHTML = "";
+      (st.resolutions || []).forEach((r) => {
+        const b = document.createElement("button");
+        b.textContent = r.label;
+        b.style.minWidth = "86px";
+        if (r.label === curRes) b.className = "active";
+        b.onclick = () => { buzz(12); send({ type: "set_resolution", width: r.width, height: r.height }); };
+        rChips.appendChild(b);
+      });
+
+      // Quick Display Scale switcher
+      const ds = st.displayScale || {};
+      const curScale = ds.currentPercent || 0;
+      document.getElementById("scaleLabel").textContent = curScale ? `${curScale}%` : "";
+      const scChips = document.getElementById("scaleChips");
+      scChips.innerHTML = "";
+      (ds.availablePercents || []).forEach((pct) => {
+        const b = document.createElement("button");
+        b.textContent = `${pct}%`;
+        if (pct === curScale) b.className = "active";
+        b.onclick = () => { buzz(12); send({ type: "set_display_scale", percent: pct }); };
+        scChips.appendChild(b);
+      });
+
+      // Quick Refresh Rate (Hz) switcher
+      const curHz = st.displayRefreshHz || 0;
+      document.getElementById("hzLabel").textContent = curHz ? `${curHz} Hz` : "";
+      const hzChips = document.getElementById("hzChips");
+      hzChips.innerHTML = "";
+      (st.refreshRates || []).forEach((hz) => {
+        const b = document.createElement("button");
+        b.textContent = `${hz} Hz`;
+        if (hz === curHz) b.className = "active";
+        b.onclick = () => { buzz(12); send({ type: "set_refresh_rate", hz }); };
+        hzChips.appendChild(b);
+      });
+    }
+
+    // Tabs
+    function switchTab(id) {
+      document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active"));
+      document.getElementById("pane-" + id).classList.add("active");
+      document.querySelectorAll(".navbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+      if (id === "apps") send({ type: "sync" });
+    }
+    document.querySelectorAll(".navbar button").forEach((b) => {
+      b.addEventListener("click", () => { buzz(8); switchTab(b.dataset.tab); });
+    });
+
+    // Topbar & Volume
+    document.getElementById("btnHome").addEventListener("click", () => { buzz(); send({ type: "go_home" }); });
+    document.getElementById("btnGuide").addEventListener("click", () => { buzz(16); send({ type: "guide" }); });
+    document.getElementById("btnGuideBig").addEventListener("click", () => { buzz(16); send({ type: "guide" }); });
+    // Smooth pointerdown hold-to-repeat on volume buttons (no iOS double-tap zoom)
+    function bindVolumeHold(el, delta) {
+      let holdTimeout = null, holdInterval = null;
+      const start = (ev) => {
+        ev.preventDefault();
+        buzz(8);
+        send({ type: "volume_delta", delta });
+        holdTimeout = setTimeout(() => {
+          holdInterval = setInterval(() => send({ type: "volume_delta", delta }), 140);
+        }, 300);
+      };
+      const stop = () => {
+        if (holdTimeout) { clearTimeout(holdTimeout); holdTimeout = null; }
+        if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+      };
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointerup", stop);
+      el.addEventListener("pointercancel", stop);
+      el.addEventListener("pointerleave", stop);
+    }
+    bindVolumeHold(document.getElementById("btnVolDown"), -5);
+    bindVolumeHold(document.getElementById("btnVolUp"), 5);
+    document.getElementById("btnMute").addEventListener("click", () => { buzz(12); send({ type: "toggle_mute" }); });
+
+    // Nav & Media buttons
+    document.querySelectorAll("[data-nav]").forEach((b) => {
+      b.addEventListener("click", () => { buzz(); send({ type: "nav", action: b.dataset.nav }); });
+    });
+    document.querySelectorAll("[data-media]").forEach((b) => {
+      b.addEventListener("click", () => { buzz(); send({ type: "media", action: b.dataset.media }); });
+    });
+
+    // Hold repeat on D-Pad
+    document.querySelectorAll("[data-hold]").forEach((b) => {
+      let holdTimeout = null, holdInterval = null;
+      const start = (ev) => {
+        ev.preventDefault();
+        buzz(10);
+        send({ type: "nav", action: b.dataset.hold });
+        holdTimeout = setTimeout(() => {
+          holdInterval = setInterval(() => send({ type: "nav", action: b.dataset.hold }), 115);
+        }, 320);
+      };
+      const stop = () => {
+        if (holdTimeout) { clearTimeout(holdTimeout); holdTimeout = null; }
+        if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+      };
+      b.addEventListener("pointerdown", start);
+      b.addEventListener("pointerup", stop);
+      b.addEventListener("pointercancel", stop);
+      b.addEventListener("pointerleave", stop);
+    });
+
+    // Trackpad (1-finger move/tap, 2-finger scroll/right-click)
+    const pad = document.getElementById("trackpad");
+    const touches = new Map();
+    let pStartTime = 0, pMoved = 0, maxFingers = 0;
+    let lastSingle = null, lastMidY = null, lastMidX = null;
+    let accX = 0, accY = 0, scrollAccX = 0, scrollAccY = 0, moveRaf = 0;
+
+    document.querySelectorAll("#sensSeg button").forEach((b) => {
+      b.addEventListener("click", () => {
+        sens = parseFloat(b.dataset.sens);
+        document.querySelectorAll("#sensSeg button").forEach((x) => x.classList.toggle("active", x === b));
+        buzz(8);
+      });
+    });
+
+    function flushMouse() {
+      moveRaf = 0;
+      const dx = Math.trunc(accX);
+      const dy = Math.trunc(accY);
+      if (dx !== 0 || dy !== 0) {
+        accX -= dx; accY -= dy;
+        send({ type: "mouse_move", dx, dy });
+      }
+      const sx = Math.trunc(scrollAccX);
+      const sy = Math.trunc(scrollAccY);
+      if (sx !== 0 || sy !== 0) {
+        scrollAccX -= sx; scrollAccY -= sy;
+        send({ type: "mouse_scroll", dx: sx, dy: sy });
+      }
+    }
+
+    pad.addEventListener("touchstart", (ev) => {
+      ev.preventDefault();
+      if (touches.size === 0) {
+        pStartTime = performance.now();
+        pMoved = 0;
+        maxFingers = ev.touches.length;
+      } else {
+        maxFingers = Math.max(maxFingers, ev.touches.length);
+      }
+      for (const tc of ev.changedTouches) touches.set(tc.identifier, { x: tc.clientX, y: tc.clientY });
+      if (ev.touches.length === 1) {
+        lastSingle = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+        lastMidX = lastMidY = null;
+      } else if (ev.touches.length >= 2) {
+        lastMidX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+        lastMidY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+        lastSingle = null;
+      }
+    }, { passive: false });
+
+    pad.addEventListener("touchmove", (ev) => {
+      ev.preventDefault();
+      if (ev.touches.length === 1 && lastSingle) {
+        const tc = ev.touches[0];
+        const rx = tc.clientX - lastSingle.x;
+        const ry = tc.clientY - lastSingle.y;
+        lastSingle = { x: tc.clientX, y: tc.clientY };
+        pMoved += Math.hypot(rx, ry);
+        const speedBoost = 1 + Math.min(Math.hypot(rx, ry) / 14, 1.3);
+        accX += rx * sens * speedBoost;
+        accY += ry * sens * speedBoost;
+        if (!moveRaf) moveRaf = requestAnimationFrame(flushMouse);
+      } else if (ev.touches.length >= 2) {
+        const mx = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+        const my = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+        if (lastMidY !== null && lastMidX !== null) {
+          const rx = mx - lastMidX;
+          const ry = my - lastMidY;
+          pMoved += Math.hypot(rx, ry);
+          scrollAccY += ry * 3.5;
+          scrollAccX += -rx * 2.5;
+          if (!moveRaf) moveRaf = requestAnimationFrame(flushMouse);
+        }
+        lastMidX = mx; lastMidY = my;
+      }
+    }, { passive: false });
+
+    pad.addEventListener("touchend", (ev) => {
+      ev.preventDefault();
+      for (const tc of ev.changedTouches) touches.delete(tc.identifier);
+      if (ev.touches.length === 0) {
+        const elapsed = performance.now() - pStartTime;
+        if (elapsed < 220 && pMoved < 14) {
+          buzz(12);
+          send({ type: "mouse_click", button: maxFingers >= 2 ? "right" : "left" });
+        }
+        lastSingle = null; lastMidX = lastMidY = null;
+      } else if (ev.touches.length === 1) {
+        lastSingle = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+        lastMidX = lastMidY = null;
+      }
+    }, { passive: false });
+
+    document.getElementById("btnLeftClick").addEventListener("click", () => { buzz(); send({ type: "mouse_click", button: "left" }); });
+    document.getElementById("btnRightClick").addEventListener("click", () => { buzz(); send({ type: "mouse_click", button: "right" }); });
+    document.getElementById("btnGoKb").addEventListener("click", () => {
+      buzz(8);
+      switchTab("kb");
+      setTimeout(() => document.getElementById("kbInput").focus(), 60);
+    });
+
+    // Keyboard
+    const kbInput = document.getElementById("kbInput");
+    const liveToggle = document.getElementById("liveToggle");
+    let prevLiveVal = "";
+
+    liveToggle.addEventListener("change", () => { prevLiveVal = kbInput.value; });
+
+    kbInput.addEventListener("input", () => {
+      if (!liveToggle.checked) return;
+      const cur = kbInput.value;
+      if (cur.length > prevLiveVal.length && cur.startsWith(prevLiveVal)) {
+        send({ type: "type_text", text: cur.slice(prevLiveVal.length) });
+      } else if (cur.length < prevLiveVal.length && prevLiveVal.startsWith(cur)) {
+        const diff = prevLiveVal.length - cur.length;
+        for (let i = 0; i < diff; i++) send({ type: "key", key: "backspace" });
+      } else if (cur !== prevLiveVal) {
+        let common = 0;
+        while (common < cur.length && common < prevLiveVal.length && cur[common] === prevLiveVal[common]) common++;
+        for (let i = 0; i < prevLiveVal.length - common; i++) send({ type: "key", key: "backspace" });
+        const added = cur.slice(common);
+        if (added) send({ type: "type_text", text: added });
+      }
+      prevLiveVal = cur;
+    });
+
+    kbInput.addEventListener("keydown", (ev) => {
+      if (liveToggle.checked && ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        send({ type: "key", key: "enter" });
+        kbInput.value = "";
+        prevLiveVal = "";
+      }
+    });
+
+    document.getElementById("btnSendText").addEventListener("click", () => {
+      const txt = kbInput.value;
+      if (!txt) return;
+      buzz();
+      send({ type: "type_text", text: txt });
+      kbInput.value = "";
+      prevLiveVal = "";
+    });
+    document.getElementById("btnSendEnter").addEventListener("click", () => {
+      const txt = kbInput.value;
+      buzz();
+      if (txt) send({ type: "type_text", text: txt });
+      setTimeout(() => send({ type: "key", key: "enter" }), 35);
+      kbInput.value = "";
+      prevLiveVal = "";
+    });
+    document.querySelectorAll("[data-key]").forEach((b) => {
+      b.addEventListener("click", () => { buzz(10); send({ type: "key", key: b.dataset.key }); });
+    });
+
+    // Apps & Power
+    document.getElementById("btnRefreshApps").addEventListener("click", () => { buzz(8); send({ type: "sync" }); });
+    document.querySelectorAll("#timerChips button").forEach((b) => {
+      b.addEventListener("click", () => { buzz(); send({ type: "sleep_timer", minutes: parseInt(b.dataset.min, 10) }); });
+    });
+
+    const powerOverlay = document.getElementById("powerOverlay");
+    document.querySelectorAll("[data-power]").forEach((b) => {
+      b.addEventListener("click", () => {
+        pendingPower = b.dataset.power;
+        document.getElementById("powerTitle").textContent = t(pendingPower);
+        document.getElementById("powerDesc").textContent =
+          pendingPower === "sleep" ? t("confirmSleep") : pendingPower === "restart" ? t("confirmRestart") : t("confirmShutdown");
+        powerOverlay.classList.add("show");
+      });
+    });
+    document.getElementById("btnPowerCancel").addEventListener("click", () => {
+      pendingPower = null;
+      powerOverlay.classList.remove("show");
+    });
+    document.getElementById("btnPowerConfirm").addEventListener("click", () => {
+      if (pendingPower) {
+        buzz(25);
+        send({ type: "power", action: pendingPower });
+      }
+      pendingPower = null;
+      powerOverlay.classList.remove("show");
+    });
+
+    connect();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+ViGEmBus (Virtual Gamepad Emulation Bus Driver)
+Copyright (c) 2016-2023 Nefarius Software Solutions e.U.
+License: BSD-3-Clause (https://github.com/nefarius/ViGEmBus/blob/master/LICENSE)
+Official releases: https://github.com/nefarius/ViGEmBus/releases
+
+SofaDash redistributes the unmodified Microsoft-signed ViGEmBus 1.22.0
+installer solely as an optional component for virtual Xbox 360 and
+DualShock 4 gamepad emulation on Windows. SofaDash is an independent
+project not endorsed by Nefarius Software Solutions e.U.

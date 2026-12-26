@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SofaDash",
+  "version": "1.0.0",
+  "identifier": "com.sofadash.launcher",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SofaDash",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 960,
+        "minHeight": 540,
+        "resizable": true,
+        "fullscreen": true,
+        "decorations": false,
+        "center": true,
+        "backgroundColor": "#070b14"
+      },
+      {
+        "label": "overlay",
+        "title": "SofaDash Quick Menu",
+        "url": "index.html?mode=overlay",
+        "width": 440,
+        "height": 900,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      },
+      {
+        "label": "keyboard",
+        "title": "SofaDash Keyboard",
+        "url": "index.html?mode=keyboard",
+        "width": 1060,
+        "height": 420,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      },
+      {
+        "label": "hud",
+        "title": "SofaDash HUD",
+        "url": "index.html?mode=hud",
+        "width": 560,
+        "height": 48,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "resources": [
+      "drivers/*"
+    ],
+    "license": "GPL-3.0-only",
+    "licenseFile": "../LICENSE",
+    "copyright": "Copyright (c) 2026 Javier Guardiola",
+    "shortDescription": "Open-source 10-foot console launcher & overlay for Windows",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "languages": ["English", "Spanish", "French", "German", "PortugueseBR", "Italian"],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "icons/nsis-sidebar.bmp",
+        "headerImage": "icons/nsis-header.bmp",
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  }
+}

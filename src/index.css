@@ -1,0 +1,299 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #090a0d;
+    color: #f5f5f7;
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html.transparent-window,
+  html.transparent-window body,
+  html.transparent-window #root {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+}
+
+/* Pure neutral obsidian console canvas — zero blur for locked 4K 60fps */
+.console-bg {
+  background-color: #090a0d;
+}
+
+.surface-card {
+  background-color: #121318;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.surface-card:hover {
+  background-color: #191b22;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.console-focus {
+  border-color: #ffffff !important;
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 14px 32px rgba(0, 0, 0, 0.72);
+  transform: translateZ(0) scale(1.028);
+  z-index: 10;
+}
+
+.console-focus-row {
+  background-color: #ffffff !important;
+  color: #090a0d !important;
+  border-color: #ffffff !important;
+  transform: translateZ(0);
+}
+
+.console-card {
+  transition:
+    transform 105ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 105ms ease-out,
+    background-color 105ms ease-out,
+    color 90ms ease-out;
+  contain: layout style;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Pure transform + opacity console animations (zero blur, locked 4K 60fps) */
+@keyframes sofadash-boot-aurora {
+  0% {
+    opacity: 0;
+    transform: translateZ(0) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) scale(1.06);
+  }
+}
+
+@keyframes sofadash-boot-horizon {
+  0% {
+    opacity: 0;
+    transform: translateZ(0) scaleX(0);
+  }
+  42% {
+    opacity: 0.85;
+    transform: translateZ(0) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(0) scaleX(1.35);
+  }
+}
+
+@keyframes sofadash-boot-orbit {
+  0% {
+    opacity: 0;
+    transform: translateZ(0) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) rotate(360deg);
+  }
+}
+
+@keyframes sofadash-arm-top {
+  0% {
+    opacity: 0;
+    transform: translate(-11px, -7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes sofadash-arm-bottom {
+  0% {
+    opacity: 0;
+    transform: translate(11px, 7px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes sofadash-play-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sofadash-boot-logo {
+  0% {
+    opacity: 0;
+    transform: translateZ(0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) scale(1);
+  }
+}
+
+@keyframes sofadash-boot-ring {
+  0% {
+    opacity: 0.55;
+    transform: translateZ(0) scale(0.76);
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(0) scale(1.85);
+  }
+}
+
+@keyframes sofadash-boot-bar {
+  0% {
+    opacity: 0.2;
+    transform: translateZ(0) scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) scaleX(1);
+  }
+}
+
+@keyframes sofadash-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateZ(0) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) translateY(0);
+  }
+}
+
+.sofadash-boot-aurora {
+  animation: sofadash-boot-aurora 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sofadash-boot-horizon {
+  animation: sofadash-boot-horizon 1150ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.sofadash-boot-orbit {
+  animation: sofadash-boot-orbit 6s linear infinite;
+}
+
+.sofadash-arm-top {
+  animation: sofadash-arm-top 520ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.sofadash-arm-bottom {
+  animation: sofadash-arm-bottom 520ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+.sofadash-play-pop {
+  animation: sofadash-play-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+.sofadash-boot-logo {
+  animation: sofadash-boot-logo 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sofadash-boot-ring {
+  animation: sofadash-boot-ring 1000ms cubic-bezier(0.16, 1, 0.3, 1) 320ms both;
+}
+
+.sofadash-boot-ring-delayed {
+  animation: sofadash-boot-ring 1000ms cubic-bezier(0.16, 1, 0.3, 1) 500ms both;
+}
+
+.sofadash-boot-bar {
+  animation: sofadash-boot-bar 980ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.sofadash-fade-up {
+  animation: sofadash-fade-up 460ms cubic-bezier(0.16, 1, 0.3, 1) 520ms both;
+}
+
+@keyframes sofadash-glint {
+  0% {
+    transform: translateZ(0) skewX(-22deg) translateX(-140%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateZ(0) skewX(-22deg) translateX(360%);
+    opacity: 0;
+  }
+}
+
+@keyframes sofadash-wordmark {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.18em;
+    transform: translateZ(0) translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.025em;
+    transform: translateZ(0) translateY(0);
+  }
+}
+
+@keyframes sofadash-app-enter {
+  0% {
+    opacity: 0.55;
+    transform: translateZ(0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0) scale(1);
+  }
+}
+
+.sofadash-glint {
+  animation: sofadash-glint 850ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+.sofadash-wordmark {
+  animation: sofadash-wordmark 620ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+
+.sofadash-app-enter {
+  animation: sofadash-app-enter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

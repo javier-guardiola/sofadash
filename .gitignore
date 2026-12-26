@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/WixTools/
+src-tauri/drivers/ViGEmBus_*.exe
+src-tauri/drivers/FakerInput_*.msi
+*.log
+
+# Local config overrides & OS files
+config.json
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.local
+*.code-workspace

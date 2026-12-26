@@ -1,0 +1,53 @@
+{
+  "name": "sofadash",
+  "private": true,
+  "version": "1.0.0",
+  "description": "10-foot console launcher and overlay for Windows controlled 100% with a gamepad",
+  "license": "GPL-3.0-only",
+  "author": "Javier Guardiola (@javier-guardiola)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/javier-guardiola/sofadash.git"
+  },
+  "homepage": "https://github.com/javier-guardiola/sofadash",
+  "bugs": {
+    "url": "https://github.com/javier-guardiola/sofadash/issues"
+  },
+  "keywords": [
+    "sofadash",
+    "launcher",
+    "gamepad",
+    "htpc",
+    "10-foot-ui",
+    "dualsense",
+    "xbox",
+    "tauri"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "fetch:vigem": "node scripts/fetch-vigembus.mjs",
+    "fetch:fakerinput": "node scripts/fetch-fakerinput.mjs",
+    "tauri:build": "npm run fetch:vigem && npm run fetch:fakerinput && tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.5.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@tauri-apps/cli": "^2.5.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
